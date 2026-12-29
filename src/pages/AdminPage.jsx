@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { applicationParts, supabase } from '../utils/supabase';
+import DeleteApplication from './DeleteApplication';
 import './AdminPage.css';
 
 const PAGE_SIZE = 20;
@@ -52,7 +53,7 @@ function ApplicantDetails({ applicant }) {
   );
 }
 
-function ApplicantList({ part, page, onPageChange }) {
+function ApplicantList({ part, page, onPageChange, email, onDeleted }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(false);
 
@@ -91,6 +92,8 @@ function ApplicantList({ part, page, onPageChange }) {
             <time dateTime={applicant.created_at}>{dateFormat.format(new Date(applicant.created_at))}</time>
           </summary>
           <ApplicantDetails applicant={applicant} />
+          <DeleteApplication applicant={applicant} email={email}
+            onDeleted={() => onDeleted(result.data.length === 1 && page > 0 ? page - 1 : page)} />
         </details>
       ))}
       {result.count > PAGE_SIZE && (
@@ -104,7 +107,9 @@ function ApplicantList({ part, page, onPageChange }) {
   );
 }
 
-function AdminDashboard({ userId }) {
+function AdminDashboard({ user }) {
+  const userId = user.id;
+  const [revision, setRevision] = useState(0);
   const [access, setAccess] = useState('checking');
   const [part, setPart] = useState(applicationParts[0]);
   const [page, setPage] = useState(0);
@@ -137,7 +142,11 @@ function AdminDashboard({ userId }) {
           }}>{option}</button>
         ))}
       </div>
-      <ApplicantList key={part + page} part={part} page={page} onPageChange={setPage} />
+      <ApplicantList key={part + page + ':' + revision} part={part} page={page}
+        email={user.email} onPageChange={setPage} onDeleted={nextPage => {
+          setPage(nextPage);
+          setRevision(value => value + 1);
+        }} />
     </>
   );
 }
@@ -161,7 +170,7 @@ export default function AdminPage() {
       </header>
       {!supabase && <p role="status">Supabase 연결 설정이 필요합니다.</p>}
       {supabase && !user && <AdminLogin />}
-      {user && <AdminDashboard key={user.id} userId={user.id} />}
+      {user && <AdminDashboard key={user.id} user={user} />}
     </main>
   );
 }
