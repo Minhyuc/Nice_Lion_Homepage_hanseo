@@ -31,7 +31,7 @@ export default function DeleteApplication({ applicant, email, onDeleted }) {
     setPending(true);
     setError('');
     try {
-      const { data, error: requestError } = await supabase.functions.invoke('delete-application', {
+      const { data, error: requestError } = await supabase.functions.invoke('swift-api', {
         body: { action, applicationId: applicant.id, ...(action === 'confirm' && { code }) },
       });
       const response = requestError?.context ?? requestError?.response;

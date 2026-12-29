@@ -24,7 +24,7 @@ values ('00000000-0000-0000-0000-000000000000');
    - `DELETE_EMAIL_FROM` — 인증된 도메인의 발신 이메일 주소
    - `DELETE_CODE_SECRET` — 터미널의 `openssl rand -hex 32`로 생성한 무작위 값
 
-4. Edge Functions에서 `delete-application` 함수를 만들고 `functions/delete-application/index.ts`를 배포합니다. CLI를 사용한다면 프로젝트 루트에서 `npx supabase login` 후 `npx supabase functions deploy delete-application --project-ref 프로젝트ID`를 실행합니다. 함수는 Supabase가 제공하는 `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`를 사용합니다.
+4. Edge Functions에서 URL 경로가 `swift-api`인 함수에 `functions/delete-application/index.ts`를 배포합니다. 대시보드 표시 이름은 `delete-application`이며, 관리자 페이지는 URL 경로를 사용합니다. CLI를 사용한다면 배포 전에 함수 폴더를 `supabase/functions/swift-api`로 복사하고 프로젝트 루트에서 `npx supabase login` 후 `npx supabase functions deploy swift-api --project-ref 프로젝트ID --use-api`를 실행합니다. 함수는 Supabase가 제공하는 `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`를 사용합니다.
 5. 관리자 페이지 변경본을 배포합니다. 운영진으로 로그인한 뒤 테스트 지원서를 열고 **지원서 삭제 → 코드 전송 → 6자리 입력 → 삭제 확인** 순서로 검증합니다. 브라우저에 운영진 이메일을 직접 입력하는 단계는 없습니다.
 
 코드는 10분간 유효하며 5회 틀리면 잠깁니다. 운영진 계정마다 한 번에 한 지원서의 코드만 유효합니다. 코드 재발급은 60초 후 가능합니다. 발급·검증은 서버에서 처리하며, 일반 사용자와 운영진의 브라우저에는 직접 삭제 권한을 부여하지 않습니다.
