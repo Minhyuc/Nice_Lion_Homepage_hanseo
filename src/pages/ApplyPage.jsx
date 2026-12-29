@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { applicationParts, supabase, useSupabaseApplications } from '../utils/supabase';
 import { loadApplicationData, saveApplicationData, clearApplicationData } from '../utils/applicationStorage';
 
 // ========================================
@@ -84,6 +85,7 @@ const Step1Name = ({ formData, updateFormData, onNext }) => {
           type="text"
           className={`apply-input ${error ? 'apply-input--error' : ''}`}
           placeholder="홍길동"
+          maxLength={100}
           value={formData.name}
           onChange={(e) => updateFormData('name', e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleNext()}
@@ -124,6 +126,7 @@ const Step2Department = ({ formData, updateFormData, onPrev, onNext }) => {
           type="text"
           className={`apply-input ${error ? 'apply-input--error' : ''}`}
           placeholder="항공소프트웨어공학과"
+          maxLength={200}
           value={formData.department}
           onChange={(e) => updateFormData('department', e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleNext()}
@@ -284,6 +287,10 @@ const Step5Submit = ({ formData, updateFormData, onPrev, onSubmit, isSubmitting 
   const [error, setError] = useState('');
 
   const handleSubmit = () => {
+    if (useSupabaseApplications && !applicationParts.includes(formData.applyPart)) {
+      setError('지원 파트를 선택해주세요.');
+      return;
+    }
     if (!formData.motivation.trim()) {
       setError('지원 동기를 입력해주세요.');
       return;
@@ -299,7 +306,7 @@ const Step5Submit = ({ formData, updateFormData, onPrev, onSubmit, isSubmitting 
 
       {/* 지원 파트 선택 */}
       <div className="apply-input-group">
-        <label className="apply-label">지원 파트 (선택)</label>
+        <label className="apply-label">지원 파트 {useSupabaseApplications ? '*' : '(선택)'}</label>
         <div className="apply-part-options">
           {APPLY_PART_OPTIONS.map((part) => (
             <button
@@ -307,14 +314,20 @@ const Step5Submit = ({ formData, updateFormData, onPrev, onSubmit, isSubmitting 
               className={`apply-part-btn ${
                 formData.applyPart === part.value ? 'apply-part-btn--selected' : ''
               }`}
-              onClick={() => updateFormData('applyPart', part.value)}
+              aria-pressed={formData.applyPart === part.value}
+              onClick={() => {
+                setError('');
+                updateFormData('applyPart', part.value);
+              }}
               type="button"
             >
               {part.label}
             </button>
           ))}
         </div>
-        <p className="apply-hint">선택하지 않으시면 "기획" 파트로 제출됩니다.</p>
+        {!useSupabaseApplications && (
+          <p className="apply-hint">선택하지 않으시면 "기획" 파트로 제출됩니다.</p>
+        )}
       </div>
 
       {/* 지원 동기 */}
@@ -323,6 +336,7 @@ const Step5Submit = ({ formData, updateFormData, onPrev, onSubmit, isSubmitting 
         <textarea
           className={`apply-textarea ${error ? 'apply-input--error' : ''}`}
           placeholder="멋쟁이사자처럼 한서대에 지원하게 된 동기를 자유롭게 작성해주세요."
+          maxLength={10000}
           value={formData.motivation}
           onChange={(e) => updateFormData('motivation', e.target.value)}
           rows={6}
@@ -424,41 +438,41 @@ const ApplyPage = () => {
     setSubmitError('');
 
     try {
-      // applyPart가 비어있으면 "선택안함" 설정
-      const applyPart = formData.applyPart?.trim() || '선택안함';
-      
-      // techStack 배열을 JSON 문자열로 변환
-      const techStackString = JSON.stringify(formData.techStack || []);
-
-      const body = {
-        studentNo: formData.studentNo.trim(),
+      const application = {
+        student_no: formData.studentNo.trim(),
         name: formData.name.trim(),
         department: formData.department.trim(),
         contact: formData.contact.trim(),
-        applyPart: applyPart,
-        techStack: techStackString,
+        apply_part: formData.applyPart?.trim(),
+        tech_stack: formData.techStack || [],
         motivation: formData.motivation.trim(),
       };
 
-      console.log('[ApplyPage] 제출 데이터:', body);
-
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(body),
-      });
-
-      if (!response.ok) {
-        throw new Error(`서버 응답 오류: ${response.status}`);
+      if (useSupabaseApplications) {
+        if (!supabase) throw new Error('Supabase 설정을 확인해주세요.');
+        const { error } = await supabase.from('club_applications').insert(application);
+        if (error) throw error;
+      } else {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentNo: application.student_no,
+            name: application.name,
+            department: application.department,
+            contact: application.contact,
+            applyPart: application.apply_part || '선택안함',
+            techStack: JSON.stringify(application.tech_stack),
+            motivation: application.motivation,
+          }),
+        });
+        if (!response.ok) throw new Error(`서버 응답 오류: ${response.status}`);
       }
 
       // 성공 처리
       clearApplicationData();
       setSubmitStatus('success');
-    } catch (error) {
-      console.error('[ApplyPage] 제출 실패:', error);
+    } catch {
       setSubmitError('제출에 실패했습니다. 잠시 후 다시 시도해주세요.');
       setSubmitStatus('error');
     } finally {

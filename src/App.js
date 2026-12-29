@@ -5,6 +5,7 @@ import Intro from './components/Intro';
 import Header from './components/Header';
 import Gallery from './components/Gallery';
 import ApplyPage from './pages/ApplyPage';
+import AdminPage from './pages/AdminPage';
 
 // ========================================
 // 연락처 정보 상수 (수정 용이하게 분리)
@@ -85,6 +86,7 @@ function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/apply" element={<ApplyPage />} />
+      <Route path="/admin" element={<AdminPage />} />
     </Routes>
   );
 }
@@ -354,6 +356,20 @@ function HomePage() {
                     <span className="timeline-badge">🎉 행사</span>
                   </h3>
                   <p className="timeline-text">에어커넥트, 한서메이트 홍보 진행</p>
+                </div>
+              </div>
+
+              <div className="timeline-item">
+                <div className="timeline-marker"></div>
+                <div className="timeline-content">
+                  <span className="timeline-date">2026.12</span>
+                  <h3 className="timeline-title">
+                    교내 동아리 성과 발표제 1등
+                    <span className="timeline-badge">🏆 수상</span>
+                  </h3>
+                  <p className="timeline-text">
+                    대외 활동 및 교외 활동 성과를 인정받아 한서대 동아리 성과 발표제에서 1등 수상
+                  </p>
                 </div>
               </div>
             </div>

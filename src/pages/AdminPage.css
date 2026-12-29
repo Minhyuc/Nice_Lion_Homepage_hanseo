@@ -1,0 +1,159 @@
+.admin-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.admin-page header,
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-page header {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #48484e;
+  margin-bottom: 40px;
+}
+
+.admin-page a {
+  text-decoration: none;
+  color: #ff8b32;
+  font-weight: 700;
+}
+
+.admin-page h1 {
+  font-size: 28px;
+  margin-bottom: 24px;
+}
+
+.admin-page button,
+.admin-login input {
+  background: #38383f;
+  border: 1px solid #56565f;
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: inherit;
+  font: inherit;
+}
+
+.admin-page button,
+.admin-applicant summary {
+  cursor: pointer;
+}
+
+.admin-page button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.admin-page button[aria-pressed="true"],
+.admin-login button {
+  background: #ff770f;
+  border-color: #ff770f;
+  color: #202024;
+  font-weight: 700;
+}
+
+.admin-login {
+  max-width: 400px;
+  margin: 8vh auto 0;
+  display: grid;
+  gap: 20px;
+}
+
+.admin-login input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.admin-page [role="alert"] {
+  color: #ffb7a6;
+}
+
+.admin-parts {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.admin-count {
+  color: #dddde1;
+  margin-bottom: 16px;
+}
+
+.admin-applicant {
+  background: #39393f;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+
+.admin-applicant summary {
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 1fr 2fr auto 20px;
+  gap: 12px;
+  align-items: center;
+}
+
+.admin-applicant summary::after {
+  content: '+';
+  color: #ff913f;
+  font-size: 20px;
+}
+
+.admin-applicant[open] summary::after {
+  content: '−';
+}
+
+.admin-applicant time,
+.admin-details dt {
+  color: #c4c4ce;
+  font-size: 14px;
+}
+
+.admin-details {
+  border-top: 1px solid #56565f;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 76px 1fr;
+  padding: 20px;
+  line-height: 1.65;
+}
+
+.admin-details dd {
+  white-space: pre-wrap;
+}
+
+.admin-pagination {
+  justify-content: center;
+  margin-top: 24px;
+}
+
+@media (max-width: 560px) {
+  .admin-parts button {
+    flex: 1;
+    padding: 12px 4px;
+    font-size: 14px;
+  }
+
+  .admin-applicant summary {
+    grid-template-columns: 1fr 20px;
+    gap: 6px;
+  }
+
+  .admin-applicant summary::after {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .admin-applicant time,
+  .admin-applicant summary span {
+    grid-column: 1;
+  }
+}
